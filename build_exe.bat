@@ -12,9 +12,11 @@ py -m PyInstaller --noconfirm --clean --onefile --windowed --name GateTT ^
   --add-data "config.json;." ^
   app.py
 if errorlevel 1 goto failed
+if not exist "dist\config.json" copy "config.json" "dist\" >nul
+if not exist "dist\phrases.txt" copy "phrases.txt" "dist\" >nul
 echo.
 echo Done. The program is dist\GateTT.exe
-echo Copy config.json and phrases.txt next to it if you move it.
+echo config.json and phrases.txt are next to it. Edit config.json there.
 pause
 exit /b
 :failed
