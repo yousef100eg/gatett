@@ -8,6 +8,14 @@ from geoip import GeoIP
 from phrases import Phrases
 from tt_client import TeamTalkClient, TeamTalkError
 
+# Login answers that will not get better by trying again.
+FATAL_LOGIN_ERRORS = {
+    2002,  # invalid account
+    2005,  # banned
+    2006,  # not authorized
+    2012,  # too many logins from this address
+}
+
 
 class GateTTBot:
     """Runs one TeamTalk connection and welcomes everyone who logs in."""
@@ -82,12 +90,22 @@ class GateTTBot:
         delay = 5
         self.log("starting up")
         while not self._stop.is_set():
+            if not str(self.config.get("server", {}).get("host") or "").strip():
+                message = ("no server address in config.json (server.host) - "
+                           "add it, then press Start again")
+                self.log(message)
+                self.status(message)
+                break
             try:
                 self._connect_once()
                 delay = 5
             except TeamTalkError as exc:
                 self.log("the server refused the login: %s" % exc)
                 self.status("login refused: %s" % exc)
+                if getattr(exc, "code", 0) in FATAL_LOGIN_ERRORS:
+                    self.log("not trying again - check the account in config.json, "
+                             "then press Start again")
+                    break
             except Exception as exc:
                 self.log("connection problem: %s" % exc)
                 self.status("not connected: %s" % exc)
