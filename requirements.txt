@@ -1,0 +1,4 @@
+# GateTT needs only one package, and only for the window.
+# Nothing else is required: the TeamTalk client and the country lookup
+# use the Python standard library.
+wxPython>=4.2

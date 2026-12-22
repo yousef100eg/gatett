@@ -1,0 +1,25 @@
+{
+  "server": {
+    "host": "",
+    "port": 10333,
+    "encrypted": false
+  },
+  "account": {
+    "username": "",
+    "password": ""
+  },
+  "nickname": "GateTT",
+  "channel": "/",
+  "welcome": {
+    "mode": "broadcast",
+    "delay_seconds": 1.5
+  },
+  "geoip": {
+    "timeout_seconds": 3,
+    "cache_days": 30
+  },
+  "ignore_nicknames": [],
+  "log_file": "gatett.log",
+  "phrases_file": "phrases.txt",
+  "ui_font_size": 11
+}

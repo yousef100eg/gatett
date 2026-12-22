@@ -1,0 +1,18 @@
+# One welcome per line. Everything after # is ignored.
+# {name} is the member's nickname. {country} is the country we found for their IP.
+# Lines that use {country} are skipped when the country cannot be found,
+# so keep a few lines without it.
+Welcome {name}, joining from {country}.
+{name} is in, from {country}.
+Hey {name}, {country}.
+Welcome in, {name}! Joining from {country}.
+{name} just joined from {country}.
+Good to see you, {name} - coming in from {country}.
+Welcome back, {name}, from {country}.
+Nice, {name} from {country} is here.
+
+Welcome {name}!
+{name} is here.
+Hey {name}, welcome in.
+Welcome aboard, {name}.
+Good to have you here, {name}.
