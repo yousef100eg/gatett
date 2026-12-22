@@ -1,0 +1,98 @@
+name: Build GateTT.apk
+
+on:
+  push:
+    paths:
+      - "android-app.zip"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Unpack the Android app
+        run: |
+          unzip -o android-app.zip -d android-app
+          find android-app -type f | sort
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Briefcase
+        run: |
+          python -m pip install --upgrade pip
+          pip install briefcase
+
+      - name: Create the Android project
+        working-directory: android-app
+        run: briefcase create android --no-input
+
+      - name: Build the APK
+        working-directory: android-app
+        run: briefcase build android --no-input
+
+      - name: Package the APK
+        working-directory: android-app
+        continue-on-error: true
+        run: briefcase package android -p apk --no-input
+
+      - name: List what was built
+        run: find android-app -name "*.apk" -printf "%p %s bytes\n"
+
+      - name: Sign the APK
+        run: |
+          set -e
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build tools: $BUILD_TOOLS"
+          APK=$(find android-app -name "app-release*.apk" | head -1)
+          if [ -z "$APK" ]; then
+            APK=$(find android-app -name "app-debug.apk" | head -1)
+          fi
+          if [ -z "$APK" ]; then
+            echo "No APK was produced"
+            exit 1
+          fi
+          echo "signing $APK"
+          keytool -genkeypair -noprompt -keystore release.keystore -alias gatett \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass gatett123 -keypass gatett123 \
+            -dname "CN=GateTT, OU=GateTT, O=GateTT, L=Cairo, C=EG"
+          "$BUILD_TOOLS/apksigner" sign --ks release.keystore \
+            --ks-pass pass:gatett123 --key-pass pass:gatett123 \
+            --out GateTT-1.0.0.apk "$APK"
+          "$BUILD_TOOLS/apksigner" verify --print-certs GateTT-1.0.0.apk
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GateTT-apk
+          path: GateTT-1.0.0.apk
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-android
+          name: GateTT for Android v1.0.0
+          body: |
+            GateTT for Android, written in Python with Toga and built with Briefcase.
+
+            Download `GateTT-1.0.0.apk`, install it (allow installing from this
+            source if Android asks), fill in the server and the bot account,
+            then press Start.
+          files: GateTT-1.0.0.apk
