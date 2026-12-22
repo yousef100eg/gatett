@@ -3,7 +3,7 @@ name: Build GateTT.apk
 on:
   push:
     paths:
-      - "android-app5.zip"
+      - "android-app6.zip"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
 
       - name: Unpack the Android app
         run: |
-          unzip -o android-app5.zip -d android-app
+          unzip -o android-app6.zip -d android-app
           find android-app -type f | sort
 
       - name: Set up Java
@@ -75,24 +75,24 @@ jobs:
             -dname "CN=GateTT, OU=GateTT, O=GateTT, L=Cairo, C=EG"
           "$BUILD_TOOLS/apksigner" sign --ks release.keystore \
             --ks-pass pass:gatett123 --key-pass pass:gatett123 \
-            --out GateTT-1.0.0.apk "$APK"
-          "$BUILD_TOOLS/apksigner" verify --print-certs GateTT-1.0.0.apk
+            --out GateTT-1.0.1.apk "$APK"
+          "$BUILD_TOOLS/apksigner" verify --print-certs GateTT-1.0.1.apk
 
       - name: Keep the APK
         uses: actions/upload-artifact@v4
         with:
           name: GateTT-apk
-          path: GateTT-1.0.0.apk
+          path: GateTT-1.0.1.apk
 
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-android
-          name: GateTT for Android v1.0.0
+          tag_name: v1.0.1-android
+          name: GateTT for Android v1.0.1
           body: |
             GateTT for Android, written in Python with Toga and built with Briefcase.
 
-            Download `GateTT-1.0.0.apk`, install it (allow installing from this
+            Download `GateTT-1.0.1.apk`, install it (allow installing from this
             source if Android asks), fill in the server and the bot account,
             then press Start.
-          files: GateTT-1.0.0.apk
+          files: GateTT-1.0.1.apk
