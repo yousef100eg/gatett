@@ -5,6 +5,15 @@ hello with their name and the country their IP address comes from.
 
 That is all it does: no moderation, no word filter, no commands.
 
+## Download
+
+A ready Windows build is on the [releases page](https://github.com/yousef100eg/gatett/releases/latest):
+
+- `GateTT-v1.0.0-win64.zip` - unzip it, edit `config.json`, then run `GateTT.exe`
+- `GateTT.exe` - the program on its own; keep `config.json` and `phrases.txt` next to it
+
+The exe is built from this source by GitHub Actions (`.github/workflows/build.yml`).
+
 ## What you need
 
 - Windows 10 or 11, with Python 3.9 or newer (or the built `GateTT.exe`)
