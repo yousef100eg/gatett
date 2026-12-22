@@ -1,0 +1,58 @@
+name: Build GateTT.exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install wxPython and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install wxPython pyinstaller
+
+      - name: Build GateTT.exe
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed --name GateTT
+          --add-data "phrases.txt;." --add-data "config.json;." app.py
+
+      - name: Pack the exe with its config
+        shell: pwsh
+        run: |
+          Copy-Item config.json dist\
+          Copy-Item phrases.txt dist\
+          Compress-Archive -Path dist\GateTT.exe,dist\config.json,dist\phrases.txt -DestinationPath dist\GateTT-v1.0.0-win64.zip
+
+      - name: Keep the exe as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GateTT-win64
+          path: dist/GateTT.exe
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: GateTT v1.0.0
+          body: |
+            Windows build of GateTT, the TeamTalk welcome bot.
+
+            Download `GateTT-v1.0.0-win64.zip`, unzip it, edit `config.json`,
+            then run `GateTT.exe`.
+          files: |
+            dist/GateTT.exe
+            dist/GateTT-v1.0.0-win64.zip
