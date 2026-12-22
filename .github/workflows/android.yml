@@ -3,7 +3,7 @@ name: Build GateTT.apk
 on:
   push:
     paths:
-      - "android-app2.zip"
+      - "android-app3.zip"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
 
       - name: Unpack the Android app
         run: |
-          unzip -o android-app2.zip -d android-app
+          unzip -o android-app3.zip -d android-app
           find android-app -type f | sort
 
       - name: Set up Java
