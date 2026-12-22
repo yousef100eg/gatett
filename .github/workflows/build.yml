@@ -35,7 +35,7 @@ jobs:
         run: |
           Copy-Item config.json dist\
           Copy-Item phrases.txt dist\
-          Compress-Archive -Path dist\GateTT.exe,dist\config.json,dist\phrases.txt -DestinationPath dist\GateTT-v1.0.0-win64.zip
+          Compress-Archive -Path dist\GateTT.exe,dist\config.json,dist\phrases.txt -DestinationPath dist\GateTT-v1.0.1-win64.zip
 
       - name: Keep the exe as a build artifact
         uses: actions/upload-artifact@v4
@@ -46,13 +46,13 @@ jobs:
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: GateTT v1.0.0
+          tag_name: v1.0.1
+          name: GateTT v1.0.1
           body: |
             Windows build of GateTT, the TeamTalk welcome bot.
 
-            Download `GateTT-v1.0.0-win64.zip`, unzip it, edit `config.json`,
+            Download `GateTT-v1.0.1-win64.zip`, unzip it, edit `config.json`,
             then run `GateTT.exe`.
           files: |
             dist/GateTT.exe
-            dist/GateTT-v1.0.0-win64.zip
+            dist/GateTT-v1.0.1-win64.zip
