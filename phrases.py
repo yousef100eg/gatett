@@ -2,6 +2,25 @@
 
 import random
 
+FALLBACK = [
+    "Welcome {name}!",
+    "Hey {name}, welcome in.",
+    "{name} is here.",
+    "Welcome aboard, {name}.",
+]
+
+
+def _read_text(path):
+    """Read the phrase file, coping with a BOM or an Arabic code page."""
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    for encoding in ("utf-8-sig", "utf-8", "cp1256", "latin-1"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", "replace")
+
 
 class Phrases:
     def __init__(self, path, logger=None):
@@ -12,31 +31,34 @@ class Phrases:
         self.load()
 
     def load(self):
+        """Load every usable line. Comments, blank lines and a BOM are dropped."""
         try:
-            with open(self.path, "r", encoding="utf-8") as handle:
-                raw = handle.read()
+            text = _read_text(self.path)
         except OSError as exc:
             self.log("could not read %s: %s" % (self.path, exc))
-            raw = ""
+            text = ""
         lines = []
-        for line in raw.splitlines():
-            text = line.strip()
-            if not text or text.startswith("#"):
+        for line in text.splitlines():
+            line = line.replace("\ufeff", "").strip()
+            if not line or line.startswith("#"):
                 continue
-            lines.append(text)
+            lines.append(line)
         self.lines = lines
+        self.log("loaded %d welcome phrases from %s" % (len(lines), self.path))
         return lines
 
+    def count(self):
+        return len(self.lines)
+
     def pick(self, name, country, username=""):
-        """Pick a phrase that fits what we know about this member."""
+        """Pick a random phrase. Lines that need a country are skipped when
+        the country is unknown, but every other line stays in play."""
         if country:
-            pool = [line for line in self.lines if "{country}" in line]
+            pool = list(self.lines)
         else:
             pool = [line for line in self.lines if "{country}" not in line]
         if not pool:
-            pool = list(self.lines)
-        if not pool:
-            pool = ["Welcome {name}!"]
+            pool = list(FALLBACK)
         if len(pool) > 1 and self._last in pool:
             pool = [line for line in pool if line != self._last]
         line = random.choice(pool)
